@@ -1,0 +1,14 @@
+lnInclude/
+Make/linux*/
+Make/darwin*/
+*.o
+*.dep
+*.so
+processor*/
+postProcessing/
+log*
+*.foam
+[1-9]*/
+0.[0-9]*/
+constant/polyMesh/
+dynamicCode/

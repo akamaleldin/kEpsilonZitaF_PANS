@@ -1,0 +1,83 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+
+fieldAverage
+{
+    type            fieldAverage;
+    libs            (fieldFunctionObjects);
+
+    enabled         true;
+    timeStart       1.6;
+    timeEnd         8.0;
+    useNamePrefix   true;
+    executeControl  timeStep;
+    executeInterval 1;
+    writeControl    runTime;
+    writeInterval   0.1;
+
+    fields
+    (
+        U
+        {
+            mean            on;
+            prime2Mean      on;
+            base            time;
+        }
+        p
+        {
+            mean            on;
+            prime2Mean      off;
+            base            time;
+        }
+        nut
+        {
+            mean            on;
+            prime2Mean      off;
+            base            time;
+        }
+        kU
+        {
+            mean            on;
+            prime2Mean      off;
+            base            time;
+        }
+        kSSV
+        {
+            mean            on;
+            prime2Mean      off;
+            base            time;
+        }
+        fK
+        {
+            mean            on;
+            prime2Mean      off;
+            base            time;
+        }
+        epsilonU
+        {
+            mean            on;
+            prime2Mean      off;
+            base            time;
+        }
+		zitaU
+        {
+            mean            on;
+            prime2Mean      off;
+            base            time;
+        }
+		yPlus
+        {
+            mean            on;
+            prime2Mean      off;
+            base            time;
+        }
+    );
+}
+
+
+// ************************************************************************* //

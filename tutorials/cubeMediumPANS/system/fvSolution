@@ -1,0 +1,120 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2506                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    p
+    {
+        solver              PCG;
+        preconditioner      DIC;
+        tolerance           1e-07;
+        relTol              0.01;
+        maxIter             500;
+    }
+    pFinal
+    {
+        $p;
+        tolerance           1e-06;
+        relTol              0;
+        maxIter             1000;
+    }
+
+    "(U|kU|kSSV|epsilonU|zitaU)"
+    {
+        solver              PBiCGStab;
+        preconditioner      DILU;
+        tolerance           1e-10;
+        relTol              0.05;
+        maxIter             500;
+    }
+	"(U|kU|kSSV|epsilonU)Final"
+	{
+		$U;
+		tolerance   1e-06;
+		relTol      0;
+	}
+	zitaUFinal
+	{
+		solver              PBiCGStab;
+		preconditioner      DILU;
+		tolerance           1e-10;
+		relTol              0;
+		maxIter             1000;
+	}
+
+    fU
+    {
+        solver              PBiCGStab;
+        preconditioner      DIC;
+        tolerance           1e-07;
+        relTol              0.05;
+        maxIter             500;
+    }
+    fUFinal
+    {
+        $fU;
+        tolerance           1e-06;
+        relTol              0;
+        maxIter             1000;
+    }
+}
+
+PIMPLE
+{
+    nOuterCorrectors        1;
+    nCorrectors              2;
+    nNonOrthogonalCorrectors 1;
+    //momentumPredictor        yes;
+    turbOnFinalIterOnly      false;
+
+    residualControl
+    {
+        U
+        {
+            tolerance   1e-10;
+            relTol      0;
+        }
+        p
+        {
+            tolerance   1e-10;
+            relTol      0;
+        }
+        "(kU|kSSV|epsilonU|zitaU)"
+        {
+            tolerance   1e-10;
+            relTol      0;
+        }
+    }
+}
+
+relaxationFactors
+{
+    fields
+    {
+        p       0.7;
+    }
+    equations
+    {
+        U               0.7;
+        kU              0.7;
+        epsilonU        0.7;
+        zitaU           0.7;
+        kSSV            0.7;
+        fU              0.7;
+    }
+}
+
+// ************************************************************************* //

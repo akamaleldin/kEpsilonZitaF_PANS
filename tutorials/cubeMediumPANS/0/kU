@@ -1,0 +1,131 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2512                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    arch        "LSB;label=32;scalar=64";
+    class       volScalarField;
+    location    "0";
+    object      kU;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 2 -2 0 0 0 0];
+
+internalField   uniform 0.01;
+
+boundaryField
+{
+    inlet
+	{
+		type            codedFixedValue;
+		value           uniform 0;
+		name            kUFromFK;
+
+		codeInclude
+		#{
+			#include "fvCFD.H"
+
+			static Foam::volScalarField* kRANSRefPtr_   = nullptr;
+			static Foam::volScalarField* epsRANSRefPtr_ = nullptr;
+		#};
+
+		code
+		#{
+			const fvPatch& p = this->patch();
+			const fvMesh& mesh = p.boundaryMesh().mesh();
+
+			// --- read once, ever, cached as a static pointer (not registry-dependent) ---
+			if (!kRANSRefPtr_)
+			{
+				IOobject kHeader
+				(
+					"kRANSRef",
+					"0",                    // hardcoded — always read from the 0/ folder
+					mesh,
+					IOobject::MUST_READ,
+					IOobject::NO_WRITE
+				);
+				kRANSRefPtr_ = new volScalarField(kHeader, mesh);
+			}
+
+			if (!epsRANSRefPtr_)
+			{
+				IOobject epsHeader
+				(
+					"epsilonRANSRef",
+					"0",
+					mesh,
+					IOobject::MUST_READ,
+					IOobject::NO_WRITE
+				);
+				epsRANSRefPtr_ = new volScalarField(epsHeader, mesh);
+			}
+
+			const volScalarField& kRANS   = *kRANSRefPtr_;
+			const volScalarField& epsRANS = *epsRANSRefPtr_;
+
+			// --- pull adjacent-cell values, not the fixedValue face itself ---
+			scalarField kPatch(kRANS.boundaryField()[p.index()].patchInternalField());
+			scalarField epsPatch(epsRANS.boundaryField()[p.index()].patchInternalField());
+
+			const labelUList& faceCells = p.faceCells();
+
+			const scalar epsMin    = SMALL;
+			const scalar fKfloor   = 0.1;
+			const scalar fKceiling = 1.0;
+
+			scalarField fKPatch(kPatch.size());
+			forAll(kPatch, i)
+			{
+				const scalar kTotal = kPatch[i];
+				const scalar epsVal = max(epsPatch[i], epsMin);
+				const label cellI   = faceCells[i];
+				const scalar delta  = pow(mesh.V()[cellI], 1.0/3.0);
+
+				scalar fKlocal =
+					pow(delta*epsVal/pow(max(kTotal, SMALL), 3.0/2.0), 2.0/3.0);
+
+				fKPatch[i] = min(max(fKlocal, fKfloor), fKceiling);
+			}
+
+			operator==(fKPatch*kPatch);
+		#};
+	};
+    symm1
+    {
+        type            symmetry;
+    }
+    upperWall
+    {
+        type            kLowReWallFunction;
+        value           uniform 0.055;
+    }
+    cube
+    {
+        type            kLowReWallFunction;
+        value           uniform 0.055;
+    }
+    lowerWall
+    {
+        type            kLowReWallFunction;
+        value           uniform 0.055;
+    }
+    outlet
+    {
+        type            zeroGradient;
+    }
+    symm2
+    {
+        type            symmetry;
+    }
+}
+
+
+// ************************************************************************* //

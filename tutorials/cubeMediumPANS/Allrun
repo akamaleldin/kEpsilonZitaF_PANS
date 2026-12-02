@@ -1,0 +1,40 @@
+#!/bin/bash -l
+
+#SBATCH --job-name=MP
+#SBATCH --partition=dcgp_usr_prod
+#SBATCH --ntasks=32
+#SBATCH --ntasks-per-node=32
+#SBATCH --time=24:00:00
+#SBATCH --output=%x-%j.out
+#SBATCH --error=%x-%j.err
+
+
+solver="pimpleFoam"
+
+logDir="logs"
+
+mkdir -p $logDir
+
+TIMESTAMP=$(date "+%Y-%m-%d_%H-%M-%S")
+
+
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+
+
+echo "Decomposing..."
+
+decomposePar -force > $logDir/decompose.$TIMESTAMP.log 2>&1 || exit 1
+
+echo "...done!"
+
+echo "Running solver..."
+
+srun $solver -parallel > $logDir/$solver.$TIMESTAMP.log 2>&1 || exit 1
+
+echo "...done!"
+
+echo "Reconstructing..."
+
+reconstructPar > $logDir/reconstruct.$TIMESTAMP.log 2>&1 || exit 1
+
+echo "...done!"

@@ -1,0 +1,129 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2512                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    arch        "LSB;label=32;scalar=64";
+    class       volScalarField;
+    location    "0";
+    object      kSSV;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 2 -2 0 0 0 0];
+
+internalField   uniform 1e-10;
+
+boundaryField
+{
+	inlet
+	{
+		type            codedFixedValue;
+		value           uniform 0;
+		name            kSSVFromFK;
+
+		codeInclude
+		#{
+			#include "fvCFD.H"
+
+			static Foam::volScalarField* kRANSRefPtr_   = nullptr;
+			static Foam::volScalarField* epsRANSRefPtr_ = nullptr;
+		#};
+
+		code
+		#{
+			const fvPatch& p = this->patch();
+			const fvMesh& mesh = p.boundaryMesh().mesh();
+
+			if (!kRANSRefPtr_)
+			{
+				IOobject kHeader
+				(
+					"kRANSRef",
+					"0",
+					mesh,
+					IOobject::MUST_READ,
+					IOobject::NO_WRITE
+				);
+				kRANSRefPtr_ = new volScalarField(kHeader, mesh);
+			}
+
+			if (!epsRANSRefPtr_)
+			{
+				IOobject epsHeader
+				(
+					"epsilonRANSRef",
+					"0",
+					mesh,
+					IOobject::MUST_READ,
+					IOobject::NO_WRITE
+				);
+				epsRANSRefPtr_ = new volScalarField(epsHeader, mesh);
+			}
+
+			const volScalarField& kRANS   = *kRANSRefPtr_;
+			const volScalarField& epsRANS = *epsRANSRefPtr_;
+
+			scalarField kPatch(kRANS.boundaryField()[p.index()].patchInternalField());
+			scalarField epsPatch(epsRANS.boundaryField()[p.index()].patchInternalField());
+
+			const labelUList& faceCells = p.faceCells();
+
+			const scalar epsMin    = SMALL;
+			const scalar fKfloor   = 0.1;
+			const scalar fKceiling = 1.0;
+
+			scalarField fKPatch(kPatch.size());
+			forAll(kPatch, i)
+			{
+				const scalar kTotal = kPatch[i];
+				const scalar epsVal = max(epsPatch[i], epsMin);
+				const label cellI   = faceCells[i];
+				const scalar delta  = pow(mesh.V()[cellI], 1.0/3.0);
+
+				scalar fKlocal =
+					pow(delta*epsVal/pow(max(kTotal, SMALL), 3.0/2.0), 2.0/3.0);
+
+				fKPatch[i] = min(max(fKlocal, fKfloor), fKceiling);
+			}
+
+			operator==((1.0 - fKPatch)*kPatch);
+		#};
+	};
+    symm1
+    {
+        type            symmetry;
+    }
+    upperWall
+    {
+        type            fixedValue;
+        value           uniform 1e-10;
+    }
+    cube
+    {
+        type            fixedValue;
+        value           uniform 1e-10;
+    }
+    lowerWall
+    {
+        type            fixedValue;
+        value           uniform 1e-10;
+    }
+    outlet
+    {
+        type            zeroGradient;
+    }
+    symm2
+    {
+        type            symmetry;
+    }
+}
+
+
+// ************************************************************************* //

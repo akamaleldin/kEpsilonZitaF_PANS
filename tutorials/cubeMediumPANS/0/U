@@ -1,0 +1,131 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2512                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    arch        "LSB;label=32;scalar=64";
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (6 0 0);
+
+boundaryField
+{
+    inlet
+	{
+		type            codedFixedValue;
+		value           uniform (0 0 0);
+		name            UProfileFromFile;
+
+		codeInclude
+		#{
+			#include "fvCFD.H"
+			#include "interpolateXY.H"
+			#include <fstream>
+			#include <sstream>
+
+			static Foam::scalarField* yDataPtr_ = nullptr;
+			static Foam::vectorField* UDataPtr_ = nullptr;
+		#};
+
+		code
+		#{
+			const fvPatch& p = this->patch();
+			const fvMesh& mesh = p.boundaryMesh().mesh();
+
+			if (!yDataPtr_)
+			{
+				fileName dataFile
+				(
+					mesh.time().rootPath()/mesh.time().caseName()/".."
+				  / "constant/profileData/velocity_profiles.dat"
+				);
+				dataFile.clean();
+
+				std::ifstream file(dataFile.c_str());
+
+				if (!file.is_open())
+				{
+					FatalErrorInFunction
+						<< "Could not open profile data file: " << dataFile
+						<< exit(FatalError);
+				}
+
+				DynamicList<scalar> yTmp;
+				DynamicList<vector> UTmp;
+
+				std::string line;
+				while (std::getline(file, line))
+				{
+					if (line.empty()) continue;
+					std::istringstream iss(line);
+					scalar yVal, ux, uy, uz;
+					if (iss >> yVal >> ux >> uy >> uz)
+					{
+						yTmp.append(yVal);
+						UTmp.append(vector(ux, uy, uz));
+					}
+				}
+
+				if (yTmp.empty())
+				{
+					FatalErrorInFunction
+						<< "Profile data file " << dataFile
+						<< " was opened but no valid rows were parsed."
+						<< exit(FatalError);
+				}
+
+				yDataPtr_ = new scalarField(yTmp);
+				UDataPtr_ = new vectorField(UTmp);
+			}
+
+			const vectorField& Cf = p.Cf();
+			vectorField Uinlet(p.size());
+
+			forAll(Cf, i)
+			{
+				Uinlet[i] = interpolateXY(Cf[i].y(), *yDataPtr_, *UDataPtr_);
+			}
+
+			operator==(Uinlet);
+		#};
+	};
+    symm1
+    {
+        type            symmetry;
+    }
+    upperWall
+    {
+        type            noSlip;
+    }
+    cube
+    {
+        type            noSlip;
+    }
+    lowerWall
+    {
+        type            noSlip;
+    }
+    outlet
+    {
+        type            zeroGradient;
+    }
+    symm2
+    {
+        type            symmetry;
+    }
+}
+
+
+// ************************************************************************* //

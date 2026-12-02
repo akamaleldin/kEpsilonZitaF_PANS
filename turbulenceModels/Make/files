@@ -1,0 +1,4 @@
+myTurbulenceModel.C
+../derivedFvPatchFields/fUWallFunction/fUWallFunctionFvPatchScalarField.C
+
+LIB = $(FOAM_USER_LIBBIN)/libmyIncompressibleTurbulenceModels

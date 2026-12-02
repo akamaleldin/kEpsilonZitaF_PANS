@@ -1,0 +1,115 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2506                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+
+application     pimpleFoam;
+
+startFrom       latestTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+endTime         4.75;
+
+deltaT          4e-5;
+
+writeControl    runTime;
+
+writeInterval   0.1;
+
+purgeWrite      2;
+
+writeFormat     ascii;
+
+writePrecision  6;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable yes;
+
+adjustTimeStep  no;
+
+maxCo           0.7;
+
+libs
+(
+    "libmyIncompressibleTurbulenceModels.so"
+    "libOpenFOAM.so"
+    "libdistributed.so"
+    "libturbulenceModelSchemes.so"
+    "libfieldFunctionObjects.so"
+);
+
+
+functions
+{
+
+    #include "fieldAverage"
+
+	forceCoeffs
+    {
+        type            forceCoeffs;
+        libs            ("libforces.so");
+
+        patches         (cube);   // patch to monitor
+
+        // Reference quantities
+        rho             rhoInf;            // for incompressible: rhoInf
+        rhoInf          1.0;              // reference density [kg/m³]
+        magUInf         6.0;             // reference velocity magnitude [m/s]
+        lRef            0.1;              // reference length [m]
+        Aref            0.01;              // reference area [m²]
+
+        // Coordinate system for drag/lift decomposition
+        dragDir         (1 0 0);          // direction of drag (usually flow direction)
+        liftDir         (0 1 0);          // direction of lift
+        pitchAxis       (0 0 1);          // pitch axis (spanwise)
+
+        // Center of rotation (for moments)
+        CofR            (0 0 0);
+
+        writeControl    runTime;
+		writeInterval	0.01;
+		executeControl  runTime;
+    	executeInterval 0.01;
+    }
+
+    CourantNo
+    {
+        type            CourantNo;
+        libs            ("libfieldFunctionObjects.so");
+        writeControl    writeTime;
+		executeControl  runTime;
+    	executeInterval 0.1;
+    }
+	
+	yPlus
+    {
+        type            yPlus;
+        libs ("libfieldFunctionObjects.so");
+        writeControl    writeTime;
+		executeControl  runTime;
+    	executeInterval 0.1;
+    }
+}
+
+// ************************************************************************* //
