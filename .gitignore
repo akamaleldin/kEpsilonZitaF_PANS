@@ -1,6 +1,6 @@
 lnInclude/
-Make/linux*/
-Make/darwin*/
+**/Make/linux*/
+**/Make/darwin*/
 *.o
 *.dep
 *.so

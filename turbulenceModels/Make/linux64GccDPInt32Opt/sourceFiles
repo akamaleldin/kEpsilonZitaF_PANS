@@ -1,5 +1,0 @@
-SOURCE = \
-myTurbulenceModel.C \
-../derivedFvPatchFields/fUWallFunction/fUWallFunctionFvPatchScalarField.C \
-
-# sources
