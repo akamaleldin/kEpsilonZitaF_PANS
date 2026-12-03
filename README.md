@@ -71,6 +71,7 @@ If you use this code, please cite the thesis above and the repository:
 - Hanjalić, K., Popovac, M. and Hadžiabdić, M. (2004). A robust near-wall elliptic-relaxation eddy-viscosity turbulence model for CFD. Int. J. Heat Fluid Flow 25, 1047–1051.
 - Basara, B., Krajnović, S., Girimaji, S. and Pavlović, Z. (2011). Near-wall formulation of the partially averaged Navier–Stokes turbulence model. AIAA J. 49, 2627–2636.
 - Basara, B., Pavlović, Z. and Girimaji, S. (2018). A new approach for the calculation of the cut-off resolution parameter in bridging methods for turbulent flow simulation. Int. J. Heat Fluid Flow 74, 76–88.
+- Minelli, G. (2014). PANS turbulence model implementation. Course report, CFD with OpenSource Software (ed. H. Nilsson), Chalmers University of Technology. Implementation for OpenFOAM-2.3.x.
 
 ## License
 
