@@ -1,5 +1,7 @@
 # kEpsilonZitaF_PANS
 
+[![DOI](https://zenodo.org/badge/github/1481062919.svg)](https://doi.org/10.5281/zenodo.24775611)
+
 A Partially-Averaged Navier–Stokes (PANS) k–ε–ζ–f turbulence model for **OpenFOAM v2512**. It was developed for the MSc thesis
 
 > A. Kamaleldin, *Implementation and Validation of a PANS Turbulence Model in OpenFOAM: an application to Solar-Car Aerodynamics*, MSc thesis, University of Bologna, 2026. Supervisor: Prof. Guglielmo Minelli.
@@ -60,7 +62,8 @@ If you use this code, please cite the thesis above and the repository:
   author       = {Kamaleldin, Abdelrahman},
   title        = {{kEpsilonZitaF\_PANS}: a {PANS} $k$--$\varepsilon$--$\zeta$--$f$ turbulence model for {OpenFOAM} v2512},
   howpublished = {GitHub repository, \url{https://github.com/akamaleldin/kEpsilonZitaF_PANS}},
-  note         = {Version v1.0},
+  note         = {Version v1.0.1},
+  doi          = {10.5281/zenodo.24775612},
   year         = {2026}
 }
 ```
