@@ -1,16 +1,16 @@
 # kEpsilonZitaF_PANS
 
-A Partially-Averaged Navier–Stokes (PANS) $k$–$\varepsilon$–$\zeta$–$f$ turbulence model for **OpenFOAM v2512**. It was developed for the MSc thesis
+A Partially-Averaged Navier–Stokes (PANS) k–ε–ζ–f turbulence model for **OpenFOAM v2512**. It was developed for the MSc thesis
 
 > A. Kamaleldin, *Implementation and Validation of a PANS Turbulence Model in OpenFOAM: an application to Solar-Car Aerodynamics*, MSc thesis, University of Bologna, 2026. Supervisor: Prof. Guglielmo Minelli.
 
 ## The model
 
-- PANS form of the four-equation $k$–$\varepsilon$–$\zeta$–$f$ model of Hanjalić et al. (2004), following Basara et al. (2011), for incompressible flow.
+- PANS form of the four-equation k–ε–ζ–f model of Hanjalić et al. (2004), following Basara et al. (2011), for incompressible flow.
 - Transport equations for the unresolved kinetic energy $k_u$, its dissipation $\varepsilon_u$, the velocity-scale ratio $\zeta_u$ and the elliptic-relaxation function $f_u$.
 - A transport equation for the scale-supplying variable $k_{\mathrm{SSV}}$ (Basara et al., 2018). It models the resolved kinetic energy, so the resolution parameter is updated at every time step and in every cell without time averaging:
-  $f_k = \left(\Delta\,\varepsilon / k^{3/2}\right)^{2/3}$, with $k = k_u + k_{\mathrm{SSV}}$ and $\Delta = V^{1/3}$, limited to $0.1 \le f_k \le 1$; $f_\varepsilon = 1$.
-- At $f_k = 1$ the model reduces to the RANS $k$–$\varepsilon$–$\zeta$–$f$ model, so the same class runs RANS, URANS and PANS.
+  $f_k = (\Delta \varepsilon / k^{3/2})^{2/3}$, with $k = k_u + k_{\mathrm{SSV}}$ and $\Delta = V^{1/3}$, limited to $0.1 \le f_k \le 1$; $f_\varepsilon = 1$.
+- At $f_k = 1$ the model reduces to the RANS k–ε–ζ–f model, so the same class runs RANS, URANS and PANS.
 - `fUWallFunction` is the wall boundary condition for $f_u$. When the first cell lies in the viscous sublayer it imposes $f_u = -2\nu\zeta_u/y^2$; otherwise it takes the first-cell value.
 
 ## Repository layout
