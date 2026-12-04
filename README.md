@@ -51,7 +51,7 @@ In `constant/turbulenceProperties`, select the model with `simulationType RAS;` 
 
 ## Tutorial
 
-`tutorials/cubeMediumPANS` is the surface-mounted cube at $Re = 4\times10^4$ (Martinuzzi and Tropea, 1993) on the medium mesh of the thesis. The mesh was generated with ANSA and is **not included** because of its size, so the case cannot run as provided. It documents the boundary conditions, inlet profiles (`constant/profileData`), numerical schemes, solver settings and field averaging used in the thesis.
+`tutorials/cubeMediumPANS` is the surface-mounted cube at $Re = 4\times10^4$ (Martinuzzi and Tropea, 1993) on the medium mesh of the thesis (1,341,708 cells, generated with ANSA). The mesh is included in `constant/polyMesh`; the large files are gzip-compressed (`.gz`), which OpenFOAM reads directly. The case documents the boundary conditions, inlet profiles (`constant/profileData`), numerical schemes, solver settings and field averaging used in the thesis.
 
 ## Citation
 
