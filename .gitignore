@@ -12,3 +12,4 @@ log*
 0.[0-9]*/
 constant/polyMesh/
 dynamicCode/
+!tutorials/cubeMediumPANS/constant/polyMesh/

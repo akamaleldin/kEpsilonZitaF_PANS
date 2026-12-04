@@ -1,0 +1,77 @@
+/*--------------------------------------------------------------------------------------------------------------*\
+|                                                                                                                | 
+|    ANSA_VERSION: 25.1.0                                                                                        | 
+|                                                                                                                | 
+|    file created by  A N S A  Sat Sep  5 15:45:51 2026                                                          | 
+|                                                                                                                | 
+|    Output from: C:/Users/akama/Documents/UniBo/Thesis_PANS/FinalCubeSimulations/Meshes/cubeDomainMedium.ansa   | 
+|                                                                                                                | 
+\*--------------------------------------------------------------------------------------------------------------*/
+
+
+
+FoamFile
+{
+	version 2.0;
+	format binary;
+	class polyBoundaryMesh;
+	location "";
+	object boundary;
+}
+/*---------------------------------------------------------------------------*/
+/*---------------------------------------------------------------------------*/
+
+
+7
+(
+
+	inlet
+	{
+		type patch;
+		startFace 3983050;
+		nFaces 5762;
+	}
+
+	symm1
+	{
+		type symmetry;
+		startFace 3988812;
+		nFaces 13668;
+	}
+
+	upperWall
+	{
+		type wall;
+		startFace 4002480;
+		nFaces 17544;
+	}
+
+	cube
+	{
+		type wall;
+		startFace 4020024;
+		nFaces 7276;
+	}
+
+	lowerWall
+	{
+		type wall;
+		startFace 4027300;
+		nFaces 20468;
+	}
+
+	outlet
+	{
+		type patch;
+		startFace 4047768;
+		nFaces 5762;
+	}
+
+	symm2
+	{
+		type symmetry;
+		startFace 4053530;
+		nFaces 13668;
+	}
+
+)
